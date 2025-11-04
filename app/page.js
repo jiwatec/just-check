@@ -28,11 +28,30 @@ export default function GmailGenerator() {
     setCopiedMessage('')
   }
 
-  // Copy to clipboard
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(generatedEmail)
-    setCopiedMessage('✓ Copied')
-    setTimeout(() => setCopiedMessage(''), 2000)
+  // FIXED: Copy to clipboard with fallback method
+  const copyToClipboard = async () => {
+    try {
+      // Try modern clipboard API first
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(generatedEmail)
+        setCopiedMessage('✓ Copied')
+      } else {
+        // Fallback method for older browsers or insecure contexts
+        const textArea = document.createElement('textarea')
+        textArea.value = generatedEmail
+        textArea.style.position = 'absolute'
+        textArea.style.left = '-999999px'
+        document.body.appendChild(textArea)
+        textArea.select()
+        document.execCommand('copy')
+        document.body.removeChild(textArea)
+        setCopiedMessage('✓ Copied')
+      }
+      setTimeout(() => setCopiedMessage(''), 2000)
+    } catch (error) {
+      setCopiedMessage('Failed to copy')
+      console.error('Copy failed:', error)
+    }
   }
 
   return (
